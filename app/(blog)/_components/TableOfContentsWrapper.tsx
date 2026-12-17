@@ -70,7 +70,7 @@ const TableOfContentsWrapper = ({ isMobile, className }: TableOfContentsWrapperP
     if (toc.length === 0) return null;
 
     return (
-        <aside className="ml-10 hidden size-full justify-self-start md:block">
+        <aside className="hidden size-full min-w-0 justify-self-start pl-6 md:block">
             <motion.div
                 variants={containerVariants}
                 initial="hidden"

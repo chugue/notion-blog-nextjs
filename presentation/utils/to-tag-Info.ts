@@ -1,5 +1,7 @@
-export const toTagInfo = (tag: string): TagInfo => {
-  tag = tag.toLowerCase();
+export const DEFAULT_TAG_ICON = '/icons/default.svg';
+
+export const toTagInfo = (rawTag: string): TagInfo => {
+  const tag = rawTag.toLowerCase();
 
   switch (tag) {
     case '전체':
@@ -225,10 +227,11 @@ export const toTagInfo = (tag: string): TagInfo => {
 
     default:
       return {
-        name: 'unknown',
-        icon: '/icons/default.svg',
+        // 매핑이 없는 태그도 원래 이름을 유지해야 필터 링크(?tag=...)와 React key가 깨지지 않는다
+        name: tag,
+        icon: DEFAULT_TAG_ICON,
         color: '#808080',
-        tagName: 'unknown',
+        tagName: rawTag,
       };
   }
 };

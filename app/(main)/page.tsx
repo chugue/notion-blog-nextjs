@@ -27,17 +27,17 @@ export default async function Home({ searchParams }: HomeProps) {
     <div className="container mx-auto py-5 sm:py-8">
       <AddPageView pageId="main" />
 
-      <section className="mb-6 grid grid-cols-[500px_1fr] max-lg:grid-cols-1 max-md:px-4">
+      <section className="mb-6 grid grid-cols-[500px_minmax(0,1fr)] max-lg:grid-cols-1 max-md:px-4">
         <VisitStats />
         <FlipHexTechStack tags={resolvedTags} />
       </section>
-      <div className="grid grid-cols-1 gap-10 md:grid-cols-[250px_1fr]">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-[250px_minmax(0,1fr)]">
         {/* 좌측 사이드바 */}
-        <aside className="order-2 min-w-2xs max-md:w-full max-md:justify-self-center max-md:px-4 md:order-none">
+        <aside className="order-2 min-w-0 max-md:w-full max-md:justify-self-center max-md:px-4 md:order-none">
           <TagSection tags={resolvedTags} selectedTag={selectedTag} />
         </aside>
 
-        <div className="order-3 space-y-8 max-md:mx-auto max-md:max-w-[476px] max-md:px-4 md:order-none md:ml-10 md:w-full">
+        <div className="order-3 space-y-8 max-md:mx-auto max-md:max-w-[476px] max-md:px-4 min-w-0 md:order-none">
           {/* 섹션 제목 */}
           <HeaderSection selectedTag={selectedTag} />
 

@@ -32,7 +32,7 @@ export function FlipHexTechStack({
 
       <div className="flex h-[280px] w-full flex-col justify-center">
         {/* 허니콤 패턴 컨테이너 */}
-        <div ref={resizeRef} className="flex h-full overflow-x-auto pt-3">
+        <div ref={resizeRef} className="flex h-full overflow-x-auto pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="relative flex" style={{ opacity: isInitialized ? 1 : 0 }}>
             {techStacks.map((tech, index) => {
               const position = positions[index];
