@@ -11,12 +11,12 @@ import { Toaster } from 'sonner';
 const maplestory = localFont({
   src: [
     {
-      path: '../public/font/Maplestory OTF Light.otf',
+      path: '../public/font/Maplestory-Light.woff2',
       weight: '300',
       style: 'normal',
     },
     {
-      path: '../public/font/Maplestory OTF Bold.otf',
+      path: '../public/font/Maplestory-Bold.woff2',
       weight: '700',
       style: 'normal',
     },

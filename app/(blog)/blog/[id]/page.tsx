@@ -136,7 +136,9 @@ export default async function BlogPost({ params }: BlogPostProps) {
                                     alt={properties?.title || ''}
                                     fill
                                     className="rounded-lg object-cover"
-                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 70vw, 820px"
+                                    preload
+                                    fetchPriority="high"
                                 />
                             </div>
 
