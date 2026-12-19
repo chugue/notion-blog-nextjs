@@ -32,6 +32,11 @@ const nextConfig: NextConfig = {
       {
         hostname: 'notion-blog-nextjs-brown.vercel.app',
       },
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/public/**',
+      },
     ],
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
