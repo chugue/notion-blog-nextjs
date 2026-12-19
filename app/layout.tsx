@@ -3,7 +3,6 @@ import TanstackProvider from '@/presentation/providers/TanstackProvider';
 import { ThemeProvider } from '@/presentation/providers/ThemeProvider';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import Script from 'next/script';
 import React from 'react';
 import { Toaster } from 'sonner';
 import { Analytics } from '@vercel/analytics/next';
