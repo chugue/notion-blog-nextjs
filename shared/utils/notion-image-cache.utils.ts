@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { ExtendedRecordMap } from 'notion-types';
 
 export const MAX_CACHEABLE_BYTES = 50 * 1024 * 1024;
 
@@ -35,3 +36,8 @@ export const buildStoragePath = (
   const sourceHash = createHash('sha1').update(sourceKey).digest('hex').slice(0, 12);
   return `${blockId}/${sourceHash}.${extensionFromContentType(contentType)}`;
 };
+
+export const collectImageBlockIds = (recordMap: ExtendedRecordMap): string[] =>
+  Object.entries(recordMap.block ?? {})
+    .filter(([, block]) => block?.value?.type === 'image')
+    .map(([blockId]) => blockId);
