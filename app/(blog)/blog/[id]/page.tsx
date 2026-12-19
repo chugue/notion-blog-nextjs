@@ -8,13 +8,11 @@ import { highlightCodeBlocks } from '@/presentation/utils/highlight-code-blocks'
 import LoadingSpinner from '@/shared/components/LoadingSpinner';
 import { Separator } from '@/shared/components/ui/separator';
 import { diContainer } from '@/shared/di/di-container';
-import { formatDate } from '@/shared/utils/format-date';
-import { CalendarDays, User } from 'lucide-react';
-import Image from 'next/image';
 import { Suspense } from 'react';
-import ColoredBadge from '../../_components/ColoredBadge';
 import MobileToc from '../../_components/MobileToc';
 import NotionPageContent from '../../_components/NotionPageContent';
+import PostHero from '../../_components/PostHero';
+import ReadingProgress from '../../_components/ReadingProgress';
 import TableOfContentsWrapper from '../../_components/TableOfContentsWrapper';
 
 /** 빌드 시 정적 생성에서 에러를 유발하는 포스트 ID 목록 (런타임에 동적 렌더링) */
@@ -119,75 +117,43 @@ export default async function BlogPost({ params }: BlogPostProps) {
         const highlightedCode = await highlightCodeBlocks(recordMap);
 
         return (
-            <div className="container mx-auto py-6 sm:py-12">
-                <AddPageView pageId={id} />
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_220px] xl:grid-cols-[250px_minmax(0,1fr)_300px]">
-                    <aside className="hidden xl:block">{/* 추후 컨텐츠 추가 */}</aside>
-                    <section className="min-w-0 px-4">
-                        {/* 블로그 헤더 */}
-                        <div className="space-y-4">
-                            <div className="my-4 space-y-4">
-                                <h1 className="my-6 text-3xl leading-tight font-bold break-keep sm:my-10 sm:text-4xl lg:text-5xl">{properties?.title}</h1>
-                            </div>
+            <>
+                <ReadingProgress />
+                <PostHero
+                    title={properties?.title ?? ''}
+                    coverImage={properties?.coverImage}
+                    tags={properties?.tag ?? []}
+                    author={properties?.author}
+                    date={properties?.date}
+                />
+                <div className="container mx-auto pb-6 sm:pb-12">
+                    <AddPageView pageId={id} />
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_220px] xl:grid-cols-[250px_minmax(0,1fr)_300px]">
+                        <aside className="hidden xl:block">{/* 추후 컨텐츠 추가 */}</aside>
+                        <section className="min-w-0 px-4">
+                            {/* 모바일 블로그 목차 */}
+                            <MobileToc />
 
-                            <div className="relative my-8 aspect-video w-full">
-                                <Image
-                                    src={properties?.coverImage || '/images/no-image-dark.png'}
-                                    alt={properties?.title || ''}
-                                    fill
-                                    className="rounded-lg object-cover"
-                                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 70vw, 820px"
-                                    preload
-                                    fetchPriority="high"
+                            {/* 블로그 본문 */}
+                            <div className="prose prose-slate dark:prose-invert prose-headings:scroll-mt-[var(--sticky-top)] max-w-none">
+                                <NotionPageContent
+                                    recordMap={recordMap}
+                                    highlightedCode={highlightedCode}
+                                    pageId={id}
                                 />
                             </div>
 
-                            {/* 메타 정보 */}
-                            <div className="text-muted-foreground flex flex-col gap-4 text-lg">
-                                <div className="flex flex-wrap gap-2">
-                                    {properties?.tag.map((tag: string) => (
-                                        <ColoredBadge key={tag} tag={tag} />
-                                    ))}
-                                </div>
-                                <div className="flex items-center justify-end gap-4">
-                                    <div className="flex items-center gap-1">
-                                        <User className="h-4 w-4" />
-                                        <span>{properties?.author}</span>
-                                    </div>
-                                    <div className="flex items-center gap-1">
-                                        <CalendarDays className="h-4 w-4" />
-                                        <span>
-                                            {properties?.date ? formatDate(properties?.date) : ''}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                            <Separator className="my-16" />
+                            <Suspense fallback={<LoadingSpinner />}>
+                                <GiscusComments term={`blog-${id}`} />
+                            </Suspense>
+                        </section>
 
-                        <Separator className="my-6" />
-
-                        {/* 모바일 블로그 목차 */}
-                        <MobileToc />
-
-                        {/* 블로그 본문 */}
-                        <div className="prose prose-slate dark:prose-invert prose-headings:scroll-mt-[var(--sticky-top)] max-w-none">
-                            <NotionPageContent
-                                recordMap={recordMap}
-                                highlightedCode={highlightedCode}
-                                pageId={id}
-                            />
-                        </div>
-
-                        <Separator className="my-16" />
-                        <Suspense fallback={<LoadingSpinner />}>
-                            <GiscusComments term={`blog-${id}`} />
-                        </Suspense>
-                    </section>
-
-                    {/* 목차 */}
-                    <TableOfContentsWrapper className="md:block" />
+                        {/* 목차 */}
+                        <TableOfContentsWrapper className="md:block" />
+                    </div>
                 </div>
-            </div>
+            </>
         );
     } catch (error) {
         console.log(error);
