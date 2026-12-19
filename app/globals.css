@@ -457,6 +457,22 @@ ol ul li {
     @apply border-1 border-neutral-800;
 }
 
+/* 본문 사진은 클릭하면 크게 보기(ImageLightbox) */
+.notion-asset-wrapper-image img {
+    cursor: zoom-in;
+}
+
+/* 본문 시작을 목차 상단과 맞춘다: 맨 앞 빈 블록은 숨기고 첫 블록의 위 여백을 없앤다. */
+main.notion-page > .notion-blank:not(:not(.notion-viewport, .notion-table-of-contents, .notion-blank) ~ *) {
+    display: none;
+}
+main.notion-page
+    > :not(.notion-viewport, .notion-table-of-contents, .notion-blank):not(
+        :not(.notion-viewport, .notion-table-of-contents, .notion-blank) ~ *
+    ) {
+    margin-top: 0;
+}
+
 /* about-page */
 .about-page {
     background: linear-gradient(223.17deg, #1c1627 0%, var(--color-background) 25.63%);

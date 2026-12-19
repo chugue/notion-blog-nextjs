@@ -2,6 +2,7 @@ export const dynamicParams = true;
 export const revalidate = 3600;
 
 import GiscusComments from '@/app/(blog)/_components/GiscusComments';
+import ImageLightbox from '@/app/(blog)/_components/ImageLightbox';
 import AddPageView from '@/app/(main)/_components/AddPageView';
 import getPostDetailPage from '@/presentation/utils/get-post-detail-page';
 import { highlightCodeBlocks } from '@/presentation/utils/highlight-code-blocks';
@@ -119,6 +120,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
         return (
             <>
                 <ReadingProgress />
+                <ImageLightbox />
                 <PostHero
                     title={properties?.title ?? ''}
                     coverImage={properties?.coverImage}
