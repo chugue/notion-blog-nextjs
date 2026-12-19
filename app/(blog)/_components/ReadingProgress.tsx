@@ -32,7 +32,10 @@ const ReadingProgress = () => {
         <div
             ref={barRef}
             aria-hidden
-            className="bg-primary fixed top-[var(--header-height)] left-0 z-99 h-[3px] w-full origin-left scale-x-0"
+            className="bg-primary fixed top-[var(--header-height)] left-0 z-99 h-[3px] w-full origin-left"
+            // Tailwind v4의 scale-x-* 는 CSS `scale` 속성이라 transform과 곱해져 항상 0이 된다.
+            // 그래서 초기값도 transform으로 준다.
+            style={{ transform: 'scaleX(0)' }}
         />
     );
 };
