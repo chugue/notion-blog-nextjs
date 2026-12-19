@@ -26,6 +26,12 @@ const nextConfig: NextConfig = {
         hostname: 'www.notion.so',
       },
       {
+        // 자체 저장소에 캐시된 Notion 이미지(Supabase Storage 공개 버킷)
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/public/**',
+      },
+      {
         hostname: 'localhost',
         port: '3000',
       },

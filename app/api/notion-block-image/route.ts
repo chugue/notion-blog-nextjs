@@ -1,5 +1,7 @@
 import { getNotionPage, notion } from '@/infrastructure/database/external-api/notion-client';
-import { NextRequest, NextResponse } from 'next/server';
+import notionImageStoreQuery from '@/infrastructure/queries/notion-image-store.query';
+import { toNotionImageStorageKey } from '@/shared/utils/notion-image-key';
+import { after, NextRequest, NextResponse } from 'next/server';
 
 // 바이트를 프록시하지 않고 매 요청마다 로드 가능한 URL로 302 리다이렉트만 한다.
 // 브라우저/이미지 옵티마이저가 S3(또는 공개 호스트)에서 직접 받으므로,
@@ -13,13 +15,37 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'blockId is required' }, { status: 400 });
     }
 
+    // 자체 저장소 캐시 키. v(원본 파일 해시)가 있을 때만 캐시를 쓴다 — 없으면 기존 동작 그대로.
+    const storageKey = notionImageStoreQuery.isEnabled()
+        ? toNotionImageStorageKey(blockId, request.nextUrl.searchParams.get('v'))
+        : null;
+
+    // 0차 — 자체 저장소(Supabase Storage)에 원본이 있으면 Notion을 전혀 부르지 않고 그리로 302.
+    // 키가 원본 파일 단위로 버전되어 있어 내용이 바뀌지 않으므로 리다이렉트를 길게 캐시한다.
+    if (storageKey && (await notionImageStoreQuery.exists(storageKey))) {
+        const storedUrl = notionImageStoreQuery.publicUrl(storageKey);
+        if (storedUrl) {
+            return NextResponse.redirect(storedUrl, {
+                status: 302,
+                headers: { 'Cache-Control': 'public, max-age=604800' },
+            });
+        }
+    }
+
     // 서명된 S3 URL은 1시간 만료(X-Amz-Expires=3600)다. 30분 캐시면 캐시된 리다이렉트가
     // 항상 ≥30분의 서명 유효 마진을 남겨, 만료된 서명으로 리다이렉트되는 일이 없다.
-    const redirectTo = (url: string) =>
-        NextResponse.redirect(url, {
+    // 저장소 캐시 미스였다면 응답을 보낸 뒤(after) 같은 원본을 받아 저장소에 올린다.
+    // 다음 요청부터는 0차에서 끝난다.
+    const redirectTo = (url: string) => {
+        if (storageKey) {
+            after(() => notionImageStoreQuery.save(storageKey, url));
+        }
+
+        return NextResponse.redirect(url, {
             status: 302,
             headers: { 'Cache-Control': 'public, max-age=1800' },
         });
+    };
 
     // 절대 http(s)여야 하고, 서명 없는 Notion S3 URL이면 로드 불가로 본다.
     // prod-files-secure.s3 / secure.notion-static.com 호스트인데 X-Amz- 서명이 없으면
