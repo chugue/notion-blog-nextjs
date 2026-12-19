@@ -96,6 +96,7 @@ const NotionPageContent = ({
                     disableHeader={true}
                     previewImages={true}
                     forceCustomImages={true}
+                    isImageZoomable={false}
                     mapPageUrl={() => '#'}
                     mapImageUrl={mapImageUrl}
                     components={{
