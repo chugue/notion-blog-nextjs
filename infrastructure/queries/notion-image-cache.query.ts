@@ -8,7 +8,7 @@ import {
   MAX_CACHEABLE_BYTES,
   toSourceKey,
 } from '@/shared/utils/notion-image-cache.utils';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '../database/drizzle/drizzle';
 
 interface CacheFromUrlParams {
@@ -45,6 +45,33 @@ const notionImageCacheQuery = {
     } catch (error) {
       console.log('[notion-image-cache] public url failed:', error);
       return null;
+    }
+  },
+
+  getFreshPublicUrls: async (blockIds: string[]): Promise<Record<string, string>> => {
+    if (!storageClient || blockIds.length === 0) return {};
+
+    try {
+      const rows = await db
+        .select({
+          blockId: notionImageCache.blockId,
+          storagePath: notionImageCache.storagePath,
+        })
+        .from(notionImageCache)
+        .where(
+          and(inArray(notionImageCache.blockId, blockIds), eq(notionImageCache.isStale, false))
+        );
+
+      const publicUrlByBlockId: Record<string, string> = {};
+      for (const row of rows) {
+        const publicUrl = notionImageCacheQuery.getPublicUrl(row.storagePath);
+        if (publicUrl) publicUrlByBlockId[row.blockId] = publicUrl;
+      }
+
+      return publicUrlByBlockId;
+    } catch (error) {
+      console.log('[notion-image-cache] fresh urls read failed:', error);
+      return {};
     }
   },
 
