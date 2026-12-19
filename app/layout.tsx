@@ -84,20 +84,6 @@ export default function RootLayout({
       className={`${maplestory.variable} scroll-smooth p-0 antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <Script async src="https://www.googletagmanager.com/gtag/js?id=G-HDPMS3VZS2"></Script>
-        <Script
-          id="gtag-init"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){window.dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-HDPMS3VZS2');
-            `,
-          }}
-        />
-      </head>
       <body suppressHydrationWarning={true} className="overflow-x-hidden">
         <TanstackProvider>
           <ThemeProvider
