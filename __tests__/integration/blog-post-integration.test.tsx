@@ -145,9 +145,10 @@ describe('Blog Post Integration Tests', () => {
         expect(screen.getByText('Next.js')).toBeInTheDocument();
 
         // Check if cover image is rendered
-        const coverImage = screen.getByTestId('next-image');
+        // (헤더 배경용 흐린 커버는 alt가 비어 있고, 제목 alt를 가진 것이 가운데 커버)
+        const coverImage = screen.getByAltText('Test Blog Post Title');
         expect(coverImage).toHaveAttribute('src', '/images/test-cover.jpg');
-        expect(coverImage).toHaveAttribute('alt', 'Test Blog Post Title');
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Test Blog Post Title');
 
         // Check if NotionPageContent is rendered
         expect(screen.getByTestId('notion-page-content')).toBeInTheDocument();
@@ -175,7 +176,7 @@ describe('Blog Post Integration Tests', () => {
 
       // Assert
       await waitFor(() => {
-        const coverImage = screen.getByTestId('next-image');
+        const coverImage = screen.getByAltText('Test Blog Post Title');
         expect(coverImage).toHaveAttribute('src', '/images/no-image-dark.png');
       });
     });
@@ -299,8 +300,8 @@ describe('Blog Post Integration Tests', () => {
         const mainGrid = container.querySelector('.grid');
         expect(mainGrid).toHaveClass(
           'grid-cols-1',
-          'md:grid-cols-[1fr_220px]',
-          'xl:grid-cols-[250px_1fr_300px]'
+          'md:grid-cols-[minmax(0,1fr)_220px]',
+          'xl:grid-cols-[250px_minmax(0,1fr)_300px]'
         );
       });
     });

@@ -70,12 +70,12 @@ const TableOfContentsWrapper = ({ isMobile, className }: TableOfContentsWrapperP
     if (toc.length === 0) return null;
 
     return (
-        <aside className="ml-10 hidden size-full justify-self-start md:block">
+        <aside className="hidden size-full min-w-0 justify-self-start pl-6 md:block">
             <motion.div
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
-                className="sticky top-[var(--sticky-top)] mt-[var(--sticky-toc-offset)] self-start border-l-2 border-black/50 dark:border-white/50"
+                className="sticky top-[var(--sticky-top)] mt-2 self-start border-l-2 border-black/50 dark:border-white/50"
             >
                 <nav className="space-y-3 overflow-hidden">
                     <h2 className="mb-2 pl-4 text-xl font-bold">목차</h2>
