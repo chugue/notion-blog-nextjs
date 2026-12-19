@@ -111,7 +111,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
     const { id } = await params;
 
     try {
-        const { recordMap, properties } = await getPostDetailPage(id);
+        const { recordMap, properties, cachedImageUrls } = await getPostDetailPage(id);
 
         // 서버에서 코드 블록 하이라이팅
         const highlightedCode = await highlightCodeBlocks(recordMap);
@@ -140,6 +140,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
                                     recordMap={recordMap}
                                     highlightedCode={highlightedCode}
                                     pageId={id}
+                                    cachedImageUrls={cachedImageUrls}
                                 />
                             </div>
 
