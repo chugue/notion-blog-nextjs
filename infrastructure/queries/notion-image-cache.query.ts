@@ -2,7 +2,7 @@ import {
   notionImageCache,
   NotionImageCacheSelect,
 } from '@/infrastructure/database/supabase/schema';
-import { NOTION_IMAGE_BUCKET, storageClient } from '@/infrastructure/database/supabase/storage';
+import { notionImageStorage } from '@/infrastructure/database/r2/notion-image-storage';
 import {
   buildStoragePath,
   MAX_CACHEABLE_BYTES,
@@ -19,10 +19,10 @@ interface CacheFromUrlParams {
 
 // 이미지 캐시는 보조 레이어다. 어떤 실패도 throw 하지 않아 호출 측은 Notion 폴백으로 계속 진행한다.
 const notionImageCacheQuery = {
-  isEnabled: (): boolean => storageClient !== null,
+  isEnabled: (): boolean => notionImageStorage !== null,
 
   get: async (blockId: string): Promise<NotionImageCacheSelect | null> => {
-    if (!storageClient) return null;
+    if (!notionImageStorage) return null;
 
     try {
       const row = await db.query.notionImageCache.findFirst({
@@ -36,20 +36,11 @@ const notionImageCacheQuery = {
     }
   },
 
-  getPublicUrl: (storagePath: string): string | null => {
-    if (!storageClient) return null;
-
-    try {
-      return storageClient.storage.from(NOTION_IMAGE_BUCKET).getPublicUrl(storagePath).data
-        .publicUrl;
-    } catch (error) {
-      console.log('[notion-image-cache] public url failed:', error);
-      return null;
-    }
-  },
+  getPublicUrl: (storagePath: string): string | null =>
+    notionImageStorage?.getPublicUrl(storagePath) ?? null,
 
   getFreshPublicUrls: async (blockIds: string[]): Promise<Record<string, string>> => {
-    if (!storageClient || blockIds.length === 0) return {};
+    if (!notionImageStorage || blockIds.length === 0) return {};
 
     try {
       const rows = await db
@@ -76,7 +67,7 @@ const notionImageCacheQuery = {
   },
 
   clearStale: async (blockId: string): Promise<void> => {
-    if (!storageClient) return;
+    if (!notionImageStorage) return;
 
     try {
       await db
@@ -89,7 +80,7 @@ const notionImageCacheQuery = {
   },
 
   markStaleByBlockIds: async (blockIds: string[]): Promise<void> => {
-    if (!storageClient || blockIds.length === 0) return;
+    if (!notionImageStorage || blockIds.length === 0) return;
 
     try {
       await db
@@ -106,7 +97,7 @@ const notionImageCacheQuery = {
     sourceUrl,
     previousStoragePath,
   }: CacheFromUrlParams): Promise<void> => {
-    if (!storageClient) return;
+    if (!notionImageStorage) return;
 
     try {
       const response = await fetch(sourceUrl);
@@ -122,13 +113,7 @@ const notionImageCacheQuery = {
       const sourceKey = toSourceKey(sourceUrl);
       const storagePath = buildStoragePath(blockId, sourceKey, contentType);
 
-      const { error: uploadError } = await storageClient.storage
-        .from(NOTION_IMAGE_BUCKET)
-        .upload(storagePath, bytes, { contentType, upsert: true, cacheControl: '2592000' });
-      if (uploadError) {
-        console.log('[notion-image-cache] upload failed:', uploadError);
-        return;
-      }
+      await notionImageStorage.upload(storagePath, new Uint8Array(bytes), contentType);
 
       const row = {
         storagePath,
@@ -144,7 +129,7 @@ const notionImageCacheQuery = {
         .onConflictDoUpdate({ target: notionImageCache.blockId, set: row });
 
       if (previousStoragePath && previousStoragePath !== storagePath) {
-        await storageClient.storage.from(NOTION_IMAGE_BUCKET).remove([previousStoragePath]);
+        await notionImageStorage.remove(previousStoragePath);
       }
     } catch (error) {
       console.log('[notion-image-cache] cache failed:', error);
