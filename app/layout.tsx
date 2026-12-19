@@ -1,5 +1,4 @@
 import '@/app/globals.css';
-import { SmoothScrollProvider } from '@/presentation/providers/SmoothScrollProvider';
 import TanstackProvider from '@/presentation/providers/TanstackProvider';
 import { ThemeProvider } from '@/presentation/providers/ThemeProvider';
 import type { Metadata } from 'next';
@@ -7,6 +6,7 @@ import localFont from 'next/font/local';
 import Script from 'next/script';
 import React from 'react';
 import { Toaster } from 'sonner';
+import { Analytics } from '@vercel/analytics/next';
 
 const maplestory = localFont({
   src: [
@@ -106,12 +106,11 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <SmoothScrollProvider>
-              {children}
-            </SmoothScrollProvider>
+            {children}
             <Toaster richColors />
           </ThemeProvider>
         </TanstackProvider>
+        <Analytics />
       </body>
     </html>
   );
