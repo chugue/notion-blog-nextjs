@@ -1,91 +1,122 @@
 import { getNotionPage, notion } from '@/infrastructure/database/external-api/notion-client';
-import { NextRequest, NextResponse } from 'next/server';
+import notionImageCacheQuery from '@/infrastructure/queries/notion-image-cache.query';
+import { toSourceKey } from '@/shared/utils/notion-image-cache.utils';
+import { after, NextRequest, NextResponse } from 'next/server';
 
-// 바이트를 프록시하지 않고 매 요청마다 로드 가능한 URL로 302 리다이렉트만 한다.
-// 브라우저/이미지 옵티마이저가 S3(또는 공개 호스트)에서 직접 받으므로,
+// 바이트를 프록시하지 않고 로드 가능한 URL로 302 리다이렉트만 한다.
+// 브라우저/이미지 옵티마이저가 S3·Storage 에서 직접 받으므로 함수 응답 크기 한도(4.5MB)와
 // 비공식 recordMap이 주는 서명 없는 S3 URL(→403→502) 문제를 구조적으로 우회한다.
-export async function GET(request: NextRequest) {
-    const blockId = request.nextUrl.searchParams.get('blockId');
 
-    // gif 파라미터는 이제 프론트(unoptimized 분기) 전용 — 이 라우트는 분기하지 않는다.
+// 서명된 S3 URL은 1시간 만료(X-Amz-Expires=3600)다. 30분 캐시면 캐시된 리다이렉트가
+// 항상 ≥30분의 서명 유효 마진을 남겨, 만료된 서명으로 리다이렉트되는 일이 없다.
+const NOTION_REDIRECT_CACHE_CONTROL = 'public, max-age=1800';
+
+// Storage 경로는 sourceKey 해시라 이미지가 교체되면 경로 자체가 바뀌므로 길게 캐시해도 안전하다.
+const STORAGE_REDIRECT_CACHE_CONTROL = 'public, max-age=2592000';
+
+const redirectTo = (url: string, cacheControl: string) =>
+    NextResponse.redirect(url, {
+        status: 302,
+        headers: { 'Cache-Control': cacheControl },
+    });
+
+// 서명 없는 Notion S3 URL(prod-files-secure.s3 / secure.notion-static.com)은 그대로 302하면
+// 403이 나므로 로드 불가로 본다. attachment: 같은 비 http(s)도 로드 불가.
+const isLoadable = (u: string): boolean => {
+    if (!/^https?:\/\//.test(u)) return false;
+
+    const isNotionS3 = u.includes('prod-files-secure.s3') || u.includes('secure.notion-static.com');
+    if (isNotionS3 && !u.includes('X-Amz-')) return false;
+
+    return true;
+};
+
+const resolveNotionImageUrl = async (blockId: string): Promise<string | null> => {
+    console.log('[notion-block-image] Resolving block:', blockId);
+
+    // 공식 API가 서명 없는 S3 이미지 블록(502 원인)을 fresh signed URL로 해결한다.
+    try {
+        const officialBlock = await notion.blocks.retrieve({ block_id: blockId });
+        if ('type' in officialBlock && officialBlock.type === 'image') {
+            const image = officialBlock.image;
+            console.log('[notion-block-image] Using official blocks.retrieve');
+            return image.type === 'file' ? image.file.url : image.external.url;
+        }
+    } catch (error) {
+        // 공식 API는 북마크 커버/페이지 커버를 해결하지 못한다 — recordMap fallback으로 넘어간다.
+        console.log('[notion-block-image] official API miss, falling back:', error);
+    }
+
+    const recordMap = await getNotionPage(blockId);
+    const block = recordMap.block[blockId]?.value;
+
+    if (!block) {
+        console.error('[notion-block-image] Block not found:', blockId);
+        return null;
+    }
+
+    const signedUrl = recordMap.signed_urls?.[blockId];
+    if (signedUrl) {
+        console.log('[notion-block-image] Using signed_urls');
+        return signedUrl;
+    }
+
+    if (block.type === 'image') {
+        const candidate = block.format?.display_source ?? block.properties?.source?.[0]?.[0];
+        if (candidate && isLoadable(candidate)) {
+            console.log('[notion-block-image] Using image block source');
+            return candidate;
+        }
+    }
+
+    if (block.type === 'bookmark' && block.format?.bookmark_cover) {
+        console.log('[notion-block-image] Using bookmark_cover');
+        return block.format.bookmark_cover;
+    }
+
+    console.error('[notion-block-image] Image URL not found in block:', blockId);
+    return null;
+};
+
+export async function GET(request: NextRequest) {
+    // gif 파라미터는 프론트(unoptimized 분기) 전용 — 이 라우트는 분기하지 않는다.
+    const blockId = request.nextUrl.searchParams.get('blockId');
 
     if (!blockId) {
         return NextResponse.json({ error: 'blockId is required' }, { status: 400 });
     }
 
-    // 서명된 S3 URL은 1시간 만료(X-Amz-Expires=3600)다. 30분 캐시면 캐시된 리다이렉트가
-    // 항상 ≥30분의 서명 유효 마진을 남겨, 만료된 서명으로 리다이렉트되는 일이 없다.
-    const redirectTo = (url: string) =>
-        NextResponse.redirect(url, {
-            status: 302,
-            headers: { 'Cache-Control': 'public, max-age=1800' },
-        });
+    const cached = await notionImageCacheQuery.get(blockId);
+    const cachedPublicUrl = cached ? notionImageCacheQuery.getPublicUrl(cached.storagePath) : null;
 
-    // 절대 http(s)여야 하고, 서명 없는 Notion S3 URL이면 로드 불가로 본다.
-    // prod-files-secure.s3 / secure.notion-static.com 호스트인데 X-Amz- 서명이 없으면
-    // 그대로 302하면 403이 나므로 스킵한다. attachment:도 로드 불가.
-    const isLoadable = (u: string): boolean => {
-        if (!/^https?:\/\//.test(u)) return false;
-
-        const isNotionS3 =
-            u.includes('prod-files-secure.s3') || u.includes('secure.notion-static.com');
-        if (isNotionS3 && !u.includes('X-Amz-')) return false;
-
-        return true;
-    };
+    if (cached && !cached.isStale && cachedPublicUrl) {
+        return redirectTo(cachedPublicUrl, STORAGE_REDIRECT_CACHE_CONTROL);
+    }
 
     try {
-        console.log('[notion-block-image] Resolving block:', blockId);
+        const url = await resolveNotionImageUrl(blockId);
 
-        // 1차 — 공식 API. 서명 없는 S3 이미지 블록(502 원인)을 fresh signed URL로 해결한다.
-        try {
-            const officialBlock = await notion.blocks.retrieve({ block_id: blockId });
-            if ('type' in officialBlock && officialBlock.type === 'image') {
-                const image = officialBlock.image;
-                const url = image.type === 'file' ? image.file.url : image.external.url;
-
-                console.log('[notion-block-image] Using official blocks.retrieve');
-                return redirectTo(url);
-            }
-        } catch (error) {
-            // 공식 API는 북마크 커버/페이지 커버를 해결하지 못한다 — fallback으로 넘어간다.
-            console.log('[notion-block-image] official API miss, falling back:', error);
+        if (!url) {
+            return NextResponse.json({ error: 'Image URL not found' }, { status: 404 });
         }
 
-        // 2차 — 비공식 recordMap fallback.
-        const recordMap = await getNotionPage(blockId);
-        const block = recordMap.block[blockId]?.value;
-
-        if (!block) {
-            console.error('[notion-block-image] Block not found:', blockId);
-            return NextResponse.json({ error: 'Block not found' }, { status: 404 });
+        const isSameSource = cached?.isStale && toSourceKey(url) === cached.sourceKey;
+        if (isSameSource && cachedPublicUrl) {
+            after(() => notionImageCacheQuery.clearStale(blockId));
+            return redirectTo(cachedPublicUrl, STORAGE_REDIRECT_CACHE_CONTROL);
         }
 
-        // a) signed_urls — notion-client가 이미 서명해 둔 URL
-        const signedUrl = recordMap.signed_urls?.[blockId];
-        if (signedUrl) {
-            console.log('[notion-block-image] Using signed_urls');
-            return redirectTo(signedUrl);
+        if (notionImageCacheQuery.isEnabled()) {
+            after(() =>
+                notionImageCacheQuery.cacheFromUrl({
+                    blockId,
+                    sourceUrl: url,
+                    previousStoragePath: cached?.storagePath,
+                })
+            );
         }
 
-        // b) image 블록 — display_source 또는 properties.source가 로드 가능할 때만
-        if (block.type === 'image') {
-            const candidate = block.format?.display_source ?? block.properties?.source?.[0]?.[0];
-            if (candidate && isLoadable(candidate)) {
-                console.log('[notion-block-image] Using image block source');
-                return redirectTo(candidate);
-            }
-        }
-
-        // c) bookmark 블록의 커버 이미지
-        if (block.type === 'bookmark' && block.format?.bookmark_cover) {
-            console.log('[notion-block-image] Using bookmark_cover');
-            return redirectTo(block.format.bookmark_cover);
-        }
-
-        // d) 로드 가능한 URL을 못 찾음
-        console.error('[notion-block-image] Image URL not found in block:', blockId);
-        return NextResponse.json({ error: 'Image URL not found' }, { status: 404 });
+        return redirectTo(url, NOTION_REDIRECT_CACHE_CONTROL);
     } catch (error) {
         console.error('[notion-block-image] Error:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

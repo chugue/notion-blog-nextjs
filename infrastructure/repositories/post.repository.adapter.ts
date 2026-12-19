@@ -8,10 +8,12 @@ import {
 } from '@/domain/entities/post.entity';
 import { getPostMetadata } from '@/domain/utils/post.utils';
 import { Result } from '@/shared/types/result';
+import { collectImageBlockIds } from '@/shared/utils/notion-image-cache.utils';
 import { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints';
 import { unstable_cache } from 'next/cache';
 import * as notionType from 'notion-types';
 import { notion } from '../database/external-api/notion-client';
+import notionImageCacheQuery from '../queries/notion-image-cache.query';
 import { postQuery } from '../queries/post.query';
 
 export const createPostRepositoryAdapter = (): PostRepositoryPort => {
@@ -136,11 +138,17 @@ export const createPostRepositoryAdapter = (): PostRepositoryPort => {
                 };
             }
 
+            const recordMap = result.data as unknown as notionType.ExtendedRecordMap;
+            const cachedImageUrls = await notionImageCacheQuery.getFreshPublicUrls(
+                collectImageBlockIds(recordMap)
+            );
+
             return {
                 success: true,
                 data: {
-                    recordMap: result.data as unknown as notionType.ExtendedRecordMap,
+                    recordMap,
                     properties: getPostMetadata(property as PageObjectResponse),
+                    cachedImageUrls,
                 },
             };
         },
