@@ -299,8 +299,8 @@ describe('Blog Post Integration Tests', () => {
         const mainGrid = container.querySelector('.grid');
         expect(mainGrid).toHaveClass(
           'grid-cols-1',
-          'md:grid-cols-[1fr_220px]',
-          'xl:grid-cols-[250px_1fr_300px]'
+          'md:grid-cols-[minmax(0,1fr)_220px]',
+          'xl:grid-cols-[250px_minmax(0,1fr)_300px]'
         );
       });
     });

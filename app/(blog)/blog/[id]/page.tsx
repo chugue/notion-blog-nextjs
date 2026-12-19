@@ -121,13 +121,13 @@ export default async function BlogPost({ params }: BlogPostProps) {
         return (
             <div className="container mx-auto py-6 sm:py-12">
                 <AddPageView pageId={id} />
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_220px] xl:grid-cols-[250px_1fr_300px]">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_220px] xl:grid-cols-[250px_minmax(0,1fr)_300px]">
                     <aside className="hidden xl:block">{/* 추후 컨텐츠 추가 */}</aside>
                     <section className="min-w-0 px-4">
                         {/* 블로그 헤더 */}
                         <div className="space-y-4">
                             <div className="my-4 space-y-4">
-                                <h1 className="my-10 text-5xl font-bold">{properties?.title}</h1>
+                                <h1 className="my-6 text-3xl leading-tight font-bold break-keep sm:my-10 sm:text-4xl lg:text-5xl">{properties?.title}</h1>
                             </div>
 
                             <div className="relative my-8 aspect-video w-full">
@@ -136,7 +136,9 @@ export default async function BlogPost({ params }: BlogPostProps) {
                                     alt={properties?.title || ''}
                                     fill
                                     className="rounded-lg object-cover"
-                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 70vw, 820px"
+                                    preload
+                                    fetchPriority="high"
                                 />
                             </div>
 
