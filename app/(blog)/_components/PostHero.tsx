@@ -59,7 +59,7 @@ const PostHero = ({ title, coverImage, tags, author, date }: PostHeroProps) => {
                     />
                 </div>
 
-                <h1 className="max-w-4xl text-center text-3xl leading-tight font-bold break-keep text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)] sm:text-4xl lg:text-5xl">
+                <h1 className="max-w-4xl text-center text-3xl leading-tight font-bold text-foreground break-keep dark:text-white dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)] sm:text-4xl lg:text-5xl">
                     {title}
                 </h1>
 
@@ -69,7 +69,7 @@ const PostHero = ({ title, coverImage, tags, author, date }: PostHeroProps) => {
                     ))}
                 </div>
 
-                <div className="flex items-center justify-center gap-4 text-base text-white/80 sm:text-lg">
+                <div className="flex items-center justify-center gap-4 text-foreground/80 text-base sm:text-lg dark:text-white/80">
                     {author && (
                         <div className="flex items-center gap-1">
                             <User className="h-4 w-4" />

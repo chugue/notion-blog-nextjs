@@ -9,7 +9,7 @@ interface GiscusCommentsProps {
 }
 
 const GiscusComments = ({ term }: GiscusCommentsProps) => {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
 
   return (
     <Giscus
@@ -22,7 +22,7 @@ const GiscusComments = ({ term }: GiscusCommentsProps) => {
       reactionsEnabled="1"
       emitMetadata="0"
       inputPosition="top"
-      theme={theme === 'dark' ? 'dark' : 'noborder_light'}
+      theme={resolvedTheme !== 'light' ? 'dark' : 'noborder_light'}
       lang="ko"
     />
   );
