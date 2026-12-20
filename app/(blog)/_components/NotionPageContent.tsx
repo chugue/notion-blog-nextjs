@@ -6,6 +6,7 @@ import Link from 'next/link';
 import NotionImage from './NotionImage';
 import { Block, ExtendedRecordMap } from 'notion-types';
 import { NotionRenderer } from 'react-notion-x';
+import { useTheme } from 'next-themes';
 import { useMemo } from 'react';
 import CustomCodeBlock from './CustomCodeBlock';
 import { HighlightedCodeProvider } from './HighlightedCodeContext';
@@ -83,6 +84,9 @@ const NotionPageContent = ({
     pageId,
     cachedImageUrls = EMPTY_CACHED_IMAGE_URLS,
 }: NotionPageContentProps) => {
+    // SSR/첫 렌더에서는 resolvedTheme이 없으므로 기본 테마(dark)로 둔다
+    const { resolvedTheme } = useTheme();
+    const isDark = resolvedTheme !== 'light';
     const mapImageUrl = useMemo(() => createImageUrlMapper(cachedImageUrls), [cachedImageUrls]);
 
     return (
@@ -92,7 +96,7 @@ const NotionPageContent = ({
                     recordMap={recordMap}
                     rootPageId={pageId}
                     fullPage={false}
-                    darkMode={true}
+                    darkMode={isDark}
                     disableHeader={true}
                     previewImages={true}
                     forceCustomImages={true}

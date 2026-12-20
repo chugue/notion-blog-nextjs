@@ -6,6 +6,9 @@
 @import 'prismjs/themes/prism-tomorrow.css';
 @import 'katex/dist/katex.min.css';
 
+/* next-themes(attribute="class")의 .dark 클래스를 따르도록 dark: 변형을 지정 (기본값은 OS 설정) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
@@ -168,6 +171,21 @@
     }
 }
 
+/* OS의 '동작 줄이기' 설정을 따른다: CSS 애니메이션·전환과 부드러운 스크롤을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 .search-button-glow:hover {
     box-shadow:
         0 0 3px rgba(255, 204, 0, 0.8),
@@ -273,11 +291,11 @@
     scroll-margin-top: 150px !important;
 }
 .notion-text {
-    @apply text-lg leading-[2] font-extralight text-neutral-200/90;
+    @apply text-lg leading-[2] font-extralight text-neutral-800/90 dark:text-neutral-200/90;
     font-family: var(--font-family-maplestory);
 }
 .notion-quote {
-    @apply border-primary mt-8 border-l-4 px-8 text-neutral-300/80 [&>*]:my-0;
+    @apply border-primary mt-8 border-l-4 px-8 text-neutral-600/90 dark:text-neutral-300/80 [&>*]:my-0;
     font-family: var(--font-family-maplestory);
 }
 .notion-inline-code {
@@ -418,25 +436,25 @@ figure [class^='code_module_codeLanLabel'] {
 /* 리스트 스타일 추가 */
 .notion-list > ol,
 .notion-list > ul {
-    @apply my-0 block px-0 text-lg text-neutral-300/70;
+    @apply my-0 block px-0 text-lg text-neutral-700/80 dark:text-neutral-300/70;
 }
 
 .notion-list > li {
-    @apply text-lg text-neutral-200/90;
+    @apply text-lg text-neutral-800/90 dark:text-neutral-200/90;
     font-family: var(--font-family-maplestory);
 }
 
 .notion-list-numbered > li {
-    @apply list-decimal text-lg text-neutral-200/90;
+    @apply list-decimal text-lg text-neutral-800/90 dark:text-neutral-200/90;
     font-family: var(--font-family-maplestory);
 }
 
 ol .notion-text {
-    @apply text-lg text-neutral-300/70;
+    @apply text-lg text-neutral-700/80 dark:text-neutral-300/70;
 }
 
 ol ul li {
-    @apply ml-6 text-lg text-neutral-300/70;
+    @apply ml-6 text-lg text-neutral-700/80 dark:text-neutral-300/70;
     font-family: var(--font-family-maplestory);
 }
 
@@ -454,7 +472,7 @@ ol ul li {
 }
 
 .notion-page img {
-    @apply border-1 border-neutral-800;
+    @apply border-1 border-neutral-200 dark:border-neutral-800;
 }
 
 /* 본문 사진은 클릭하면 크게 보기(ImageLightbox) */
@@ -506,11 +524,11 @@ main.notion-page
     }
 
     & .notion-list .notion-list li {
-        @apply ml-6 text-neutral-200/50;
+        @apply ml-6 text-neutral-800/60 dark:text-neutral-200/50;
     }
 
     & .notion-list .notion-list .notion-list {
-        @apply ml-6 text-neutral-200/50;
+        @apply ml-6 text-neutral-800/60 dark:text-neutral-200/50;
     }
 
     & .notion-quote {
