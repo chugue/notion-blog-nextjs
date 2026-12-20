@@ -39,7 +39,7 @@ export function CareerSection() {
             >
               <div className="relative">
                 <div className="bg-primary absolute -left-10 top-6 hidden h-[22px] w-[22px] items-center justify-center rounded-full md:flex">
-                  <div className="h-2 w-2 rounded-full bg-[#030712]" />
+                  <div className="h-2 w-2 rounded-full bg-[#18181b]" />
                 </div>
 
                 <div className="rounded-xl border border-neutral-800/60 bg-neutral-900/30 p-5 backdrop-blur-sm transition-colors hover:border-neutral-700">

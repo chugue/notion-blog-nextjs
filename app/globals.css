@@ -120,10 +120,10 @@
 }
 
 .dark {
-    --background: #030712;
-    --bg-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(3, 7, 18, 0.6));
+    --background: #18181b;
+    --bg-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(24, 24, 27, 0.6));
     --foreground: oklch(0.985 0 0);
-    --card: #1c212a;
+    --card: #26262b;
     --code-block-background: #1e1e2e;
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.21 0.006 285.885);
