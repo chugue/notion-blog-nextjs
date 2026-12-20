@@ -1,5 +1,6 @@
 import '@/app/globals.css';
 import TanstackProvider from '@/presentation/providers/TanstackProvider';
+import { ReducedMotionProvider } from '@/presentation/providers/ReducedMotionProvider';
 import { ThemeProvider } from '@/presentation/providers/ThemeProvider';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
@@ -91,7 +92,7 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            {children}
+            <ReducedMotionProvider>{children}</ReducedMotionProvider>
             <Toaster richColors />
           </ThemeProvider>
         </TanstackProvider>
