@@ -33,6 +33,12 @@ const mapImageUrl = (url: string | undefined, block: Block): string => {
         return url;
     }
 
+    // 아이콘은 본문 이미지와 크기·실패 처리가 달라 NotionImage 가 구분하도록 표시한다(icon=1).
+    // notion.so 호스트 아이콘이 아래 blockId 분기로 빠지면 커버 이미지가 대신 나온다.
+    if (block.type === 'bookmark' && block.format?.bookmark_icon === url) {
+        return `/api/notion-image?url=${encodeURIComponent(url)}&icon=1`;
+    }
+
     // GIF는 next/image 최적화를 거치면 정지 프레임이 되거나 깨진다.
     // 프록시로 fresh 원본(raw)을 받되, NotionImage에서 unoptimized로 렌더하도록 표시(gif=1).
     if (url.includes('.gif')) {
