@@ -25,6 +25,7 @@ export interface TocEntry {
 export interface Post {
   readonly recordMap: notionType.ExtendedRecordMap;
   readonly properties: PostMetadata | null;
+  readonly cachedImageUrls?: Record<string, string>;
 }
 
 export interface AboutPost {

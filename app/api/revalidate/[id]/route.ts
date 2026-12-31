@@ -1,3 +1,4 @@
+import notionImageCacheQuery from '@/infrastructure/queries/notion-image-cache.query';
 import notionRecordMapQuery from '@/infrastructure/queries/notion-record-map.query';
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
@@ -7,8 +8,17 @@ import { NextResponse } from 'next/server';
 export const GET = async (_request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
 
+  await markPostImagesStale(id);
   await notionRecordMapQuery.delete(id);
   revalidateTag(`post-${id}`, { expire: 0 });
 
   return NextResponse.json({ success: true });
+};
+
+// 블록 id 목록은 캐시된 recordMap 에서만 얻을 수 있으므로 recordMap 행 삭제보다 먼저 호출해야 한다.
+const markPostImagesStale = async (id: string): Promise<void> => {
+  const recordMap = await notionRecordMapQuery.get(id);
+  if (!recordMap) return;
+
+  await notionImageCacheQuery.markStaleByBlockIds(Object.keys(recordMap.block));
 };

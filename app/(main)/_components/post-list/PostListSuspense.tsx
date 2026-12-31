@@ -41,7 +41,11 @@ const PostListSuspense = ({ postsPromise }: PostListProps) => {
       <div className={`responsive-grid relative ${isChanging ? 'opacity-50' : ''}`}>
         {allPosts.length > 0 ? (
           allPosts.map((post, index) => (
-            <Link key={post.id} href={`/blog/${post.id}`}>
+            <Link
+              key={post.id}
+              href={`/blog/${post.id}`}
+              className="group/post focus-visible:ring-ring focus-visible:ring-offset-background block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-offset-4"
+            >
               <PostCard post={post} isFirst={index === 0} />
             </Link>
           ))

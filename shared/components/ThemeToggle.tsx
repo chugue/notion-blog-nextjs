@@ -6,14 +6,10 @@ import { useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
 
 const ThemeToggle = () => {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   const toggleTheme = () => {
-    if (theme === 'dark') {
-      setTheme('light');
-    } else {
-      setTheme('dark');
-    }
+    setTheme(resolvedTheme === 'light' ? 'dark' : 'light');
   };
 
   return (

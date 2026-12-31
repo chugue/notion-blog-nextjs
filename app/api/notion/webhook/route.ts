@@ -1,3 +1,4 @@
+import notionImageCacheQuery from '@/infrastructure/queries/notion-image-cache.query';
 import notionRecordMapQuery from '@/infrastructure/queries/notion-record-map.query';
 import { diContainer } from '@/shared/di/di-container';
 import {
@@ -74,9 +75,18 @@ export async function POST(request: NextRequest) {
 // 편집된 글의 stale 캐시 무효화 — DB row 삭제 + 렌더된 페이지 재검증.
 // 다음 요청에서 read-through 캐시가 미스를 감지해 노션 최신본을 재페치·재저장한다.
 const purgePostCache = async (pageId: string): Promise<void> => {
+    await markPostImagesStale(pageId);
     await notionRecordMapQuery.delete(pageId);
     revalidateTag(`post-${pageId}`, { expire: 0 });
     revalidatePath(`/blog/${pageId}`);
+};
+
+// 블록 id 목록은 캐시된 recordMap 에서만 얻을 수 있으므로 recordMap 행 삭제보다 먼저 호출해야 한다.
+const markPostImagesStale = async (pageId: string): Promise<void> => {
+    const recordMap = await notionRecordMapQuery.get(pageId);
+    if (!recordMap) return;
+
+    await notionImageCacheQuery.markStaleByBlockIds(Object.keys(recordMap.block));
 };
 
 // 사이드바 태그 카운트 재집계(Supabase tag_info 교체) + 목록 캐시 무효화.

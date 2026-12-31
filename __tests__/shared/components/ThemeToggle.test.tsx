@@ -5,7 +5,10 @@ import '@testing-library/jest-dom';
 
 // ESM jest 모드에서는 jest.mock이 호이스팅되지 않으므로 unstable_mockModule + 동적 import를 사용한다
 const mockSetTheme = jest.fn();
-const mockUseTheme = jest.fn(() => ({ theme: 'light', setTheme: mockSetTheme }));
+const mockUseTheme = jest.fn((): { theme?: string; resolvedTheme: string; setTheme: typeof mockSetTheme } => ({
+  resolvedTheme: 'light',
+  setTheme: mockSetTheme,
+}));
 
 jest.unstable_mockModule('next-themes', () => ({
   useTheme: mockUseTheme,
@@ -23,7 +26,7 @@ beforeAll(async () => {
 describe('Shared Components - ThemeToggle', () => {
   beforeEach(() => {
     mockSetTheme.mockClear();
-    mockUseTheme.mockReturnValue({ theme: 'light', setTheme: mockSetTheme });
+    mockUseTheme.mockReturnValue({ resolvedTheme: 'light', setTheme: mockSetTheme });
   });
 
   it('렌더링 및 테마 전환 테스트', () => {
@@ -37,7 +40,15 @@ describe('Shared Components - ThemeToggle', () => {
   });
 
   it('dark 테마에서 클릭하면 light로 전환한다', () => {
-    mockUseTheme.mockReturnValue({ theme: 'dark', setTheme: mockSetTheme });
+    mockUseTheme.mockReturnValue({ resolvedTheme: 'dark', setTheme: mockSetTheme });
+    render(<ThemeToggle />);
+
+    fireEvent.click(screen.getByRole('button', { name: '테마 변경' }));
+    expect(mockSetTheme).toHaveBeenCalledWith('light');
+  });
+
+  it('system 테마(OS 다크)에서도 실제 적용된 테마 기준으로 light로 전환한다', () => {
+    mockUseTheme.mockReturnValue({ theme: 'system', resolvedTheme: 'dark', setTheme: mockSetTheme });
     render(<ThemeToggle />);
 
     fireEvent.click(screen.getByRole('button', { name: '테마 변경' }));

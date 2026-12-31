@@ -11,7 +11,7 @@ import { TechStackSection } from './_components/TechStackSection';
 
 export default function AboutPage() {
   return (
-    <div className="relative min-h-screen bg-[#030712] text-neutral-100 selection:bg-amber-500/20">
+    <div className="relative min-h-screen bg-[#18181b] text-neutral-100 selection:bg-amber-500/20">
       <DotGrid />
 
       {/* Ambient glow */}

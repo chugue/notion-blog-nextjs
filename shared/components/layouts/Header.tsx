@@ -16,6 +16,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
 import { useRef, useState } from 'react';
+import ThemeToggle from '../ThemeToggle';
 import Threads from '../Threads';
 import { Separator } from '../ui/separator';
 
@@ -114,6 +115,9 @@ const Header = ({ className }: { className?: string }) => {
                             </Button>
                         ))}
                     </div>
+
+                    {/* 다크/라이트 테마 전환 */}
+                    <ThemeToggle />
 
                     {/* 모바일 햄버거 메뉴 - 드롭다운으로 변경 👈 */}
                     <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
