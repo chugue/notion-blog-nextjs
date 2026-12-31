@@ -1,6 +1,6 @@
 import React from 'react';
 import { jest } from '@jest/globals';
-import { render, screen } from '../../../utils/test-utils';
+import { fireEvent, render, screen } from '../../../utils/test-utils';
 import { HighlightedCodeProvider } from '../../../../app/(blog)/_components/HighlightedCodeContext';
 import { CodeBlock, Decoration } from 'notion-types';
 
@@ -45,7 +45,7 @@ describe('CustomCodeBlock', () => {
   });
 
   const getLanguageLabel = () => screen.getByText((_, element) => {
-    return element?.tagName === 'DIV' && element.className.includes('text-gray-400');
+    return element?.tagName === 'DIV' && element.className.includes('code-block-language');
   });
 
   it('should render without crashing', () => {
@@ -125,7 +125,7 @@ describe('CustomCodeBlock', () => {
 
     expect(container.querySelector('.shiki-code-block')).toBeInTheDocument();
     expect(screen.getByTestId('shiki-code')).toHaveTextContent('.a{}');
-    expect(container.querySelector('pre.bg-\\[\\#1e1e2e\\]')).not.toBeInTheDocument();
+    expect(container.querySelector('pre.code-block-fallback')).not.toBeInTheDocument();
   });
 
   it('should fall back to plain code when context has no entry for this block', () => {
@@ -139,6 +139,18 @@ describe('CustomCodeBlock', () => {
 
     expect(container.querySelector('.shiki-code-block')).not.toBeInTheDocument();
     expect(container.querySelector('pre > code')).toHaveTextContent('console.log("Hello World");');
+  });
+
+  it('should copy the code and show Copied when the copy button is clicked', async () => {
+    const writeText = jest.fn(async (_text: string) => undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    const mockBlock = createMockCodeBlock('javascript');
+    render(<CustomCodeBlock block={mockBlock} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledWith('console.log("Hello World");');
   });
 
   it('should handle various programming languages correctly', () => {
