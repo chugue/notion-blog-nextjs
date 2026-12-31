@@ -53,6 +53,7 @@
     --font-family-sans: var(--font-maplestory), ui-sans-serif, system-ui, sans-serif;
     --font-family-mono: var(--font-maplestory), ui-monospace, Menlo, Monaco, Consolas, monospace;
     --font-family-maplestory: var(--font-maplestory), ui-sans-serif, system-ui, sans-serif;
+    --font-family-body: var(--font-suit), ui-sans-serif, system-ui, sans-serif;
 
     --font-size-title: 3rem;
     --font-size-sub-title: 2.25rem;
@@ -292,17 +293,17 @@
     scroll-margin-top: 150px !important;
 }
 .notion-text {
-    @apply text-lg leading-[2] font-extralight text-neutral-800/90 dark:text-neutral-200/90;
-    font-family: var(--font-family-maplestory);
+    @apply text-lg leading-[2] font-normal text-neutral-800/90 dark:text-neutral-200/90;
+    font-family: var(--font-family-body);
 }
 .notion-quote {
     @apply border-primary mt-8 border-l-4 px-8 text-neutral-600/90 dark:text-neutral-300/80 [&>*]:my-0;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 .notion-inline-code {
     @apply bg-primary/10 text-primary rounded px-[0.3rem] py-[0.3rem] font-light;
     letter-spacing: 0.08rem;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 .notion-page {
@@ -374,7 +375,7 @@ figure [class^='code_module_codeLanLabel'] {
 
 .notion-bookmark {
     @apply overflow-hidden rounded-md;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 /* 북마크 이미지 - 가로 채우고 위아래 중앙에서 자르기 */
@@ -413,12 +414,12 @@ figure [class^='code_module_codeLanLabel'] {
 
 .notion-callout-text {
     @apply text-lg;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 .notion-simple-table {
     @apply table w-full border-none text-base;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 .notion-simple-table td {
@@ -449,7 +450,7 @@ figure [class^='code_module_codeLanLabel'] {
 
 .notion-asset-caption {
     @apply text-muted-foreground/80 text-base;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 .notion-external {
@@ -488,12 +489,12 @@ figure [class^='code_module_codeLanLabel'] {
 
 .notion-list > li {
     @apply text-lg text-neutral-800/90 dark:text-neutral-200/90;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 .notion-list-numbered > li {
     @apply list-decimal text-lg text-neutral-800/90 dark:text-neutral-200/90;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 ol .notion-text {
@@ -502,7 +503,7 @@ ol .notion-text {
 
 ol ul li {
     @apply ml-6 text-lg text-neutral-700/80 dark:text-neutral-300/70;
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 .notion-text-children > ul > ul {
@@ -547,7 +548,7 @@ main.notion-page
     }
 
     & .notion-simple-table {
-        font-family: var(--font-family-maplestory);
+        font-family: var(--font-family-body);
     }
 
     & .notion-simple-table-header-cell {
@@ -589,7 +590,7 @@ main.notion-page
 
 .notion-file {
     @apply my-2 w-full max-w-[420px];
-    font-family: var(--font-family-maplestory);
+    font-family: var(--font-family-body);
 }
 
 .notion-file-link,

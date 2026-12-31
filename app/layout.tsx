@@ -25,6 +25,23 @@ const maplestory = localFont({
     display: 'swap',
 });
 
+const suit = localFont({
+    src: [
+        {
+            path: '../public/font/SUIT-Regular.woff2',
+            weight: '400',
+            style: 'normal',
+        },
+        {
+            path: '../public/font/SUIT-Bold.woff2',
+            weight: '700',
+            style: 'normal',
+        },
+    ],
+    variable: '--font-suit',
+    display: 'swap',
+});
+
 export const metadata: Metadata = {
     title: `Stephen's 기술블로그| 개발 공부 및 튜토리얼`,
     description: '개발과 관련된 다양한 지식과 경험을 공유하는 블로그입니다.',
@@ -81,7 +98,7 @@ export default function RootLayout({
     return (
         <html
             lang="ko"
-            className={`${maplestory.variable} scroll-smooth p-0 antialiased`}
+            className={`${maplestory.variable} ${suit.variable} scroll-smooth p-0 antialiased`}
             suppressHydrationWarning
         >
             <body suppressHydrationWarning={true} className="overflow-x-hidden">
