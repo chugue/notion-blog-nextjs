@@ -293,7 +293,7 @@
     scroll-margin-top: 150px !important;
 }
 .notion-text {
-    @apply text-lg leading-[2] font-normal text-neutral-800/90 dark:text-neutral-200/90;
+    @apply text-lg leading-[1.8] font-normal text-neutral-800/80 dark:text-neutral-200/80;
     font-family: var(--font-family-body);
 }
 .notion-quote {
@@ -388,7 +388,7 @@ figure [class^='code_module_codeLanLabel'] {
 }
 
 .notion-bookmark-image img {
-    @apply !w-full !h-full object-cover;
+    @apply !h-full !w-full object-cover;
     object-position: center center;
 }
 
@@ -529,7 +529,8 @@ ol ul li {
 }
 
 /* 본문 시작을 목차 상단과 맞춘다: 맨 앞 빈 블록은 숨기고 첫 블록의 위 여백을 없앤다. */
-main.notion-page > .notion-blank:not(:not(.notion-viewport, .notion-table-of-contents, .notion-blank) ~ *) {
+main.notion-page
+    > .notion-blank:not(:not(.notion-viewport, .notion-table-of-contents, .notion-blank) ~ *) {
     display: none;
 }
 main.notion-page
