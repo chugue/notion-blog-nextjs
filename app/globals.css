@@ -373,6 +373,14 @@ figure [class^='code_module_codeLanLabel'] {
     object-position: center center;
 }
 
+.notion-bookmark-link-icon {
+    @apply flex items-center;
+}
+
+.notion-bookmark-link-icon img {
+    @apply border-none;
+}
+
 .notion-bookmark-title {
     @apply font-bold;
 }

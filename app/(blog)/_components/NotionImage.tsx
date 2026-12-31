@@ -3,6 +3,7 @@
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import Image, { ImageProps } from 'next/image';
 import { CSSProperties, useState } from 'react';
+import BookmarkIcon from './BookmarkIcon';
 
 type NotionImageProps = Omit<ImageProps, 'onLoad' | 'onError'> & {
     style?: CSSProperties;
@@ -16,6 +17,11 @@ const NotionImage = ({ style, className, ...props }: NotionImageProps) => {
     // unoptimized로 두면 next/image가 최적화 경로를 건너뛰고 원본 src를 그대로 로드한다.
     const isAnimatedGif =
         typeof props.src === 'string' && (props.src.includes('gif=1') || props.src.includes('.gif'));
+
+    const isBookmarkIcon = typeof props.src === 'string' && props.src.includes('icon=1');
+    if (isBookmarkIcon) {
+        return <BookmarkIcon src={props.src as string} alt={props.alt} />;
+    }
 
     // wrapper 스타일 - 로딩 중에는 최소 높이 확보
     const wrapperStyle: CSSProperties = {
