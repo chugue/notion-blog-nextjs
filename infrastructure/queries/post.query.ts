@@ -3,6 +3,7 @@ import { Result } from '@/shared/types/result';
 import { QueryDatabaseResponse } from '@notionhq/client/build/src/api-endpoints';
 import { unstable_cache } from 'next/cache';
 import * as notionType from 'notion-types';
+import { getMissingBlockIds } from '../database/external-api/missing-block-ids';
 import { normalizeRecordMap } from '../database/external-api/normalize-record-map';
 import { getNotionPageWithRetry, notion } from '../database/external-api/notion-client';
 import notionRecordMapQuery from './notion-record-map.query';
@@ -39,10 +40,38 @@ const ensurePageBlockFirst = (
   return recordMap;
 };
 
+// 100블록 초과 글을 앞부분만 받던 시절(3bdc64e 이전)에 저장된 캐시는 뒤가 잘려 있다.
+// 다시 받아도 못 채우는 블록(삭제·권한 없음)이 있으면 요청마다 Notion 을 때리게 되므로
+// 프로세스당 글 하나에 한 번만 시도한다.
+const healAttemptedIds = new Set<string>();
+
+const isTruncatedCache = (recordMap: notionType.ExtendedRecordMap, id: string): boolean => {
+  if (healAttemptedIds.has(id)) return false;
+
+  return getMissingBlockIds(normalizeRecordMap(recordMap), id).length > 0;
+};
+
+const refetchTruncatedCache = async (
+  cached: notionType.ExtendedRecordMap,
+  id: string
+): Promise<notionType.ExtendedRecordMap> => {
+  healAttemptedIds.add(id);
+  console.log('[record-map-cache] truncated cache, refetching from Notion:', id);
+
+  try {
+    return await fetchAndCacheRecordMap(id);
+  } catch (error) {
+    console.log('[record-map-cache] refetch failed, serving truncated cache:', error);
+    return cached;
+  }
+};
+
 // DB 영속 캐시 read-through: 있으면 DB에서, 없으면 single-flight로 Notion 페치 후 저장.
 const getRecordMapThroughCache = async (id: string): Promise<notionType.ExtendedRecordMap> => {
   const cached = await notionRecordMapQuery.get(id);
-  const recordMap = cached ?? (await fetchAndCacheRecordMap(id));
+  if (!cached) return ensurePageBlockFirst(await fetchAndCacheRecordMap(id), id);
+
+  const recordMap = isTruncatedCache(cached, id) ? await refetchTruncatedCache(cached, id) : cached;
 
   return ensurePageBlockFirst(recordMap, id);
 };

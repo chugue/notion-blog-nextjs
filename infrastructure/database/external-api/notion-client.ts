@@ -1,9 +1,9 @@
 import { Client } from '@notionhq/client';
 import { NotionAPI } from 'notion-client';
 import { ExtendedRecordMap } from 'notion-types';
-import { getPageContentBlockIds } from 'notion-utils';
 import { NotionToMarkdown } from 'notion-to-md';
 
+import { getMissingBlockIds } from './missing-block-ids';
 import { normalizeRecordMap } from './normalize-record-map';
 
 export const notion = new Client({
@@ -79,9 +79,7 @@ const fillMissingBlocks = async (
     rootId: string
 ): Promise<ExtendedRecordMap> => {
     for (let round = 0; round < MAX_MISSING_BLOCK_ROUNDS; round++) {
-        const missingIds = getPageContentBlockIds(recordMap, rootId).filter(
-            (blockId) => !recordMap.block[blockId]
-        );
+        const missingIds = getMissingBlockIds(recordMap, rootId);
         if (missingIds.length === 0) break;
 
         const response = await notionAPI.getBlocks(missingIds);
