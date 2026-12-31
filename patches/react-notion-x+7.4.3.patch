@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-notion-x/build/index.js b/node_modules/react-notion-x/build/index.js
-index 4403ab4..772ea54 100644
+index 4403ab4..02c1908 100644
 --- a/node_modules/react-notion-x/build/index.js
 +++ b/node_modules/react-notion-x/build/index.js
 @@ -784,9 +784,12 @@ function Asset({
@@ -36,7 +36,30 @@ index 4403ab4..772ea54 100644
  
  // src/icons/clear-icon.tsx
  import "react";
-@@ -2133,7 +2136,9 @@ function File({
+@@ -2113,6 +2116,7 @@ function File({
+     url.searchParams.set("spaceId", block.space_id);
+     source = url.toString();
+   }
++  const fileExt = (getTextContent((_d = block.properties) == null ? void 0 : _d.title).match(/\.([A-Za-z0-9]{1,8})$/) || [])[1];
+   return /* @__PURE__ */ jsx25("div", { className: cs("notion-file", className), children: /* @__PURE__ */ jsxs11(
+     components.Link,
+     {
+@@ -2124,8 +2128,12 @@ function File({
+         /* @__PURE__ */ jsx25(FileIcon, { className: "notion-file-icon" }),
+         /* @__PURE__ */ jsxs11("div", { className: "notion-file-info", children: [
+           /* @__PURE__ */ jsx25("div", { className: "notion-file-title", children: /* @__PURE__ */ jsx25(Text, { value: ((_d = block.properties) == null ? void 0 : _d.title) || [["File"]], block }) }),
+-          ((_e = block.properties) == null ? void 0 : _e.size) && /* @__PURE__ */ jsx25("div", { className: "notion-file-size", children: /* @__PURE__ */ jsx25(Text, { value: block.properties.size, block }) })
+-        ] })
++          /* @__PURE__ */ jsxs11("div", { className: "notion-file-meta", children: [
++            fileExt && /* @__PURE__ */ jsx25("span", { className: "notion-file-ext", children: fileExt.toUpperCase() }),
++            ((_e = block.properties) == null ? void 0 : _e.size) && /* @__PURE__ */ jsx25("div", { className: "notion-file-size", children: /* @__PURE__ */ jsx25(Text, { value: block.properties.size, block }) })
++          ] })
++        ] }),
++        /* @__PURE__ */ jsx25("span", { className: "notion-file-download", children: "Download" })
+       ]
+     }
+   ) });
+@@ -2133,7 +2141,9 @@ function File({
  
  // src/components/google-drive.tsx
  import "notion-types";
@@ -47,7 +70,7 @@ index 4403ab4..772ea54 100644
  function GoogleDrive({
    block,
    className
-@@ -2186,9 +2191,6 @@ function GoogleDrive({
+@@ -2186,9 +2196,6 @@ function GoogleDrive({
  
  // src/components/page-aside.tsx
  var import_lodash2 = __toESM(require_lodash(), 1);

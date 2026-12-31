@@ -125,6 +125,7 @@
     --foreground: oklch(0.985 0 0);
     --card: #1c212a;
     --code-block-background: #1e1e2e;
+    --code-block-header-background: #181825;
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.21 0.006 285.885);
     --popover-foreground: oklch(0.985 0 0);
@@ -301,10 +302,33 @@ figure:has(pre.shiki) {
     @apply block overflow-hidden rounded-lg;
 }
 
+.code-block {
+    @apply border-border overflow-hidden rounded-lg border;
+    background: var(--code-block-background, #1e1e2e);
+}
+
+.code-block-header {
+    @apply border-border flex h-10 items-center justify-between border-b px-4;
+    background: var(--code-block-header-background, #181825);
+}
+
+.code-block-language {
+    @apply text-muted-foreground text-[13px];
+}
+
+.code-block-copy {
+    @apply text-muted-foreground hover:text-primary cursor-pointer text-[13px] transition-colors;
+}
+
+.code-block-fallback {
+    @apply w-full overflow-x-auto text-sm leading-[1.7] text-gray-200;
+    padding: 20px 24px;
+}
+
 pre.shiki {
-    @apply block w-full overflow-x-auto text-[1rem];
+    @apply block w-full overflow-x-auto text-sm leading-[1.7];
     margin: 0 !important;
-    padding: 3rem 3rem 3rem 2rem !important;
+    padding: 20px 24px !important;
     overflow-wrap: normal !important;
     scrollbar-color: var(--muted-foreground) transparent;
     scrollbar-width: thin;
@@ -367,7 +391,22 @@ figure [class^='code_module_codeLanLabel'] {
 }
 
 .notion-simple-table {
-    @apply table w-full border-none;
+    @apply table w-full border-none text-base;
+    font-family: var(--font-family-maplestory);
+}
+
+.notion-simple-table td {
+    border-color: var(--border);
+    padding: 10px 14px;
+}
+
+.notion-simple-table-header-row td,
+.notion-simple-table-header-cell {
+    @apply bg-muted/50 font-bold;
+}
+
+.notion-simple-table tr:nth-child(even) td:not(.notion-simple-table-header-cell) {
+    background: rgb(255 255 255 / 2%);
 }
 
 .notion-text-children {
@@ -507,7 +546,55 @@ ol ul li {
 }
 
 .notion-file {
-    @apply bg-muted/50 border-border rounded-md border hover:bg-[#474c50];
+    @apply my-2 w-full max-w-[420px];
+    font-family: var(--font-family-maplestory);
+}
+
+.notion-file-link,
+.notion-file-link:hover {
+    @apply bg-card border-border flex items-center gap-3 rounded-lg border p-3 transition-colors;
+}
+
+.notion-file-link:hover {
+    @apply border-primary/60;
+}
+
+/* 라이브러리의 클립 path 는 색 지정이 없어 어두운 배경에 묻힌다 — 숨기고 문서 아이콘을 배경으로 깐다 */
+.notion-file-icon {
+    @apply bg-muted m-0 h-10 min-h-0 w-10 rounded-md bg-center bg-no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E");
+}
+
+.notion-file-icon path {
+    display: none;
+}
+
+.notion-file-info {
+    @apply min-w-0 flex-1 flex-col items-start gap-0.5;
+}
+
+.notion-file-title {
+    @apply w-full text-base font-bold;
+}
+
+.notion-file-meta {
+    @apply text-muted-foreground flex items-center text-[13px] leading-5;
+}
+
+.notion-file-size {
+    @apply m-0;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.notion-file-ext + .notion-file-size::before {
+    content: '·';
+    margin: 0 6px;
+}
+
+.notion-file-download {
+    @apply text-primary shrink-0 text-sm font-bold;
 }
 
 .notion-toggle {
