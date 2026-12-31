@@ -18,6 +18,11 @@ const NotionImage = ({ style, className, ...props }: NotionImageProps) => {
     const isAnimatedGif =
         typeof props.src === 'string' && (props.src.includes('gif=1') || props.src.includes('.gif'));
 
+    // 이 라우트는 서명된 S3 주소로 302 만 보낸다. 옵티마이저는 내부 라우트의 리다이렉트를 따라가지
+    // 않고 빈 본문을 이미지로 읽어 400 을 내므로, 브라우저가 직접 따라가게 한다.
+    const isRedirectedSource =
+        typeof props.src === 'string' && props.src.includes('/api/notion-block-image');
+
     const isBookmarkIcon = typeof props.src === 'string' && props.src.includes('icon=1');
     if (isBookmarkIcon) {
         return <BookmarkIcon src={props.src as string} alt={props.alt} />;
@@ -66,7 +71,7 @@ const NotionImage = ({ style, className, ...props }: NotionImageProps) => {
             {/* 실제 이미지 */}
             <Image
                 {...props}
-                unoptimized={isAnimatedGif}
+                unoptimized={isAnimatedGif || isRedirectedSource}
                 width={0}
                 height={0}
                 sizes="100vw"

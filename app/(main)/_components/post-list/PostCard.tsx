@@ -1,5 +1,6 @@
 'use client';
 
+import { toImageProxyUrl } from '@/shared/utils/notion-image-utils';
 import { PostMetadata } from '@/domain/entities/post.entity';
 import { Card, CardContent } from '@/shared/components/ui/card';
 import Image from 'next/image';
@@ -16,7 +17,7 @@ export function PostCard({ post, isFirst = false }: PostCardProps) {
       {post.coverImage && (
         <div className="relative aspect-[16/9] flex-shrink-0 overflow-hidden rounded-md">
           <Image
-            src={post.coverImage}
+            src={toImageProxyUrl(post.coverImage)}
             alt={post.title}
             fill
             priority={isFirst}
