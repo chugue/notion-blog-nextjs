@@ -217,6 +217,27 @@ export const toTagInfo = (rawTag: string): TagInfo => {
         color: '#79d7bd',
         tagName: 'Blockchain',
       };
+    case 'midnight':
+      return {
+        name: tag,
+        icon: `/icons/${tag}.svg`,
+        color: '#0000fe',
+        tagName: 'Midnight',
+      };
+    case 'cardano':
+      return {
+        name: tag,
+        icon: `/icons/${tag}.svg`,
+        color: '#0033ad',
+        tagName: 'Cardano',
+      };
+    case 'security':
+      return {
+        name: tag,
+        icon: `/icons/${tag}.svg`,
+        color: '#4fa3f7',
+        tagName: 'Security',
+      };
     case 'hooks&apis':
       return {
         name: tag,
