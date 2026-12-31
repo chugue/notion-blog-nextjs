@@ -1,6 +1,11 @@
 export const BROWSER_USER_AGENT =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
+// Notion 은 브라우저 UA 가 없는 서버 요청을 403 으로 막는다. next/image 옵티마이저가 원격 URL 을
+// 직접 받으면 여기에 걸리므로, 브라우저 UA 로 받아 주는 프록시 라우트를 거치게 한다.
+export const toImageProxyUrl = (url: string): string =>
+    url.startsWith('http') ? `/api/notion-image?url=${encodeURIComponent(url)}` : url;
+
 /**
  * URL이나 Content-Type으로 GIF인지 확인
  */

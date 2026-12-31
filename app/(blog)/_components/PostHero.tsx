@@ -1,3 +1,4 @@
+import { toImageProxyUrl } from '@/shared/utils/notion-image-utils';
 import { toTagInfo } from '@/presentation/utils/to-tag-Info';
 import { formatDate } from '@/shared/utils/format-date';
 import { CalendarDays, User } from 'lucide-react';
@@ -18,7 +19,7 @@ interface PostHeroProps {
  * 커버가 어두운 글도 배경에 색이 돌도록 첫 태그 색을 함께 섞는다.
  */
 const PostHero = ({ title, coverImage, tags, author, date }: PostHeroProps) => {
-    const cover = coverImage || '/images/no-image-dark.png';
+    const cover = coverImage ? toImageProxyUrl(coverImage) : '/images/no-image-dark.png';
     const tint = tags[0] ? toTagInfo(tags[0]).color : '#808080';
 
     return (
