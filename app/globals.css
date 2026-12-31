@@ -293,7 +293,7 @@
     scroll-margin-top: 150px !important;
 }
 .notion-text {
-    @apply text-lg leading-[1.8] font-normal text-neutral-800/80 dark:text-neutral-200/80;
+    @apply text-xl leading-[1.5] font-normal text-neutral-800/80 dark:text-neutral-200/80;
     font-family: var(--font-family-body);
 }
 .notion-quote {
